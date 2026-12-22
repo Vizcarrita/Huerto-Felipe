@@ -1,0 +1,19 @@
+<header class="border-b-4 border-green-800 bg-white">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 p-4">
+    @if (volver(); as texto) {
+      <a routerLink="/" class="boton">{{ texto }}</a>
+    }
+    <h1
+      class="text-2xl font-bold text-green-900 sm:text-3xl"
+      [class]="volver() ? 'max-sm:sr-only' : 'max-sm:w-full max-sm:text-center'"
+    >
+      El huerto del tio felipe
+    </h1>
+    <div class="hidden gap-3 sm:flex">
+      @if (!volver()) {
+        <a routerLink="/pedido" class="boton">Mi pedido</a>
+      }
+      <a [href]="whatsapp" target="_blank" rel="noopener" class="boton">WhatsApp</a>
+    </div>
+  </div>
+</header>

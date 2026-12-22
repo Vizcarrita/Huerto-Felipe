@@ -1,0 +1,102 @@
+<app-cabecera />
+
+<main class="mx-auto max-w-6xl p-4">
+  <div role="group" aria-label="Categorías" class="grid grid-cols-3 gap-2 sm:gap-4">
+    @for (c of categorias; track c) {
+      <button
+        type="button"
+        class="px-1"
+        [class]="categoria() === c ? 'boton-principal' : 'boton'"
+        [attr.aria-pressed]="categoria() === c"
+        (click)="categoria.set(c)"
+      >
+        {{ c }}
+      </button>
+    }
+  </div>
+
+  <div class="mt-6 grid items-start gap-6 lg:grid-cols-[2.2fr_1fr]">
+    <section aria-label="Catálogo">
+      <ul class="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+        @for (p of productos(); track p.id) {
+          <li class="tarjeta flex flex-col gap-2">
+            <div
+              class="flex h-28 items-center justify-center rounded-lg bg-green-50 text-6xl"
+              aria-hidden="true"
+            >
+              {{ p.icono }}
+            </div>
+            <h2 class="text-xl font-bold">{{ p.nombre }}</h2>
+            <p class="text-lg">{{ p.precio | currency }} / {{ p.unidad }}</p>
+            @if (carrito.cantidad(p.id); as cantidad) {
+              <div class="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  class="boton min-h-14 flex-1 text-2xl"
+                  [attr.aria-label]="'Quitar ' + p.nombre"
+                  (click)="carrito.cambiar(p.id, -1)"
+                >
+                  −
+                </button>
+                <strong class="min-w-10 text-center text-2xl" aria-live="polite">{{
+                  cantidad
+                }}</strong>
+                <button
+                  type="button"
+                  class="boton min-h-14 flex-1 text-2xl"
+                  [attr.aria-label]="'Agregar más ' + p.nombre"
+                  (click)="carrito.cambiar(p.id, 1)"
+                >
+                  +
+                </button>
+              </div>
+            } @else {
+              <button
+                type="button"
+                class="boton-principal"
+                [attr.aria-label]="'Agregar ' + p.nombre"
+                (click)="carrito.cambiar(p.id, 1)"
+              >
+                Agregar
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+
+    <aside aria-label="Mi pedido" class="tarjeta sticky top-4 hidden lg:block">
+      <h2 class="mb-3 text-xl font-bold">Mi pedido</h2>
+      @if (carrito.lineas().length) {
+        <ul class="space-y-2">
+          @for (l of carrito.lineas(); track l.producto.id) {
+            <li class="flex justify-between gap-2">
+              <span>{{ l.producto.nombre }} x {{ l.cantidad }}</span>
+              <span>{{ l.subtotal | currency }}</span>
+            </li>
+          }
+        </ul>
+        <p class="my-4 flex justify-between border-t border-stone-300 pt-4 text-xl font-bold">
+          <span>Total productos</span><span>{{ carrito.total() | currency }}</span>
+        </p>
+        <a routerLink="/pedido" class="boton-principal w-full">Continuar</a>
+      } @else {
+        <p>Agregue productos para comenzar.</p>
+      }
+    </aside>
+  </div>
+</main>
+
+<footer class="mt-8 border-t border-stone-300 bg-white max-lg:pb-24">
+  <div class="mx-auto flex max-w-6xl flex-wrap gap-x-8 gap-y-2 p-4">
+    <span>Teléfono: {{ tienda.telefono }}</span>
+    <span>Horario: {{ tienda.horario }}</span>
+    <span>Zonas de reparto: {{ tienda.zonas }}</span>
+  </div>
+</footer>
+
+<div class="fixed inset-x-0 bottom-0 border-t border-stone-300 bg-white p-3 lg:hidden">
+  <a routerLink="/pedido" class="boton-principal w-full"
+    >Ver mi pedido | {{ carrito.total() | currency }}</a
+  >
+</div>
