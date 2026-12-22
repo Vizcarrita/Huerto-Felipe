@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { enlaceWhatsapp } from '../datos';
+import { enlaceWhatsapp } from '../../utilidades/whatsapp';
 
 @Component({
   selector: 'app-cabecera',

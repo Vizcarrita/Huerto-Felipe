@@ -1,7 +1,7 @@
 <app-cabecera />
 
 <main class="mx-auto max-w-6xl p-4">
-  @if (carrito.pedido()) {
+  @if (pedido()) {
     <a routerLink="/seguimiento" class="boton mb-4 w-full text-lg">Ver cuándo llega mi pedido</a>
   }
   <div role="group" aria-label="Categorías" class="grid grid-cols-3 gap-2 sm:gap-4">

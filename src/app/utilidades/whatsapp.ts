@@ -1,5 +1,10 @@
 import { formatCurrency, formatDate } from '@angular/common';
-import { Pedido } from './carrito';
+import { TIENDA } from '../configuracion/tienda';
+import { Pedido } from '../modelos/pedido.model';
+
+export function enlaceWhatsapp(texto: string): string {
+  return `https://wa.me/${TIENDA.whatsapp}?text=${encodeURIComponent(texto)}`;
+}
 
 /** Texto del pedido que se envía por WhatsApp. */
 export function mensajePedido({ numero, cliente, lineas, total, reparto }: Pedido): string {
