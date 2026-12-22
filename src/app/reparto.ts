@@ -8,3 +8,12 @@ export function proximoReparto(desde: Date): Date {
   }
   return dia;
 }
+
+export type Estado = 'Recibido' | 'En camino' | 'Entregado';
+
+// shortcut: estado deducido solo de la fecha, usar el estado real cuando exista el back-end.
+export function estadoReparto(reparto: Date, hoy: Date): Estado {
+  const dia = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()).getTime();
+  if (dia < reparto.getTime()) return 'Recibido';
+  return dia === reparto.getTime() ? 'En camino' : 'Entregado';
+}

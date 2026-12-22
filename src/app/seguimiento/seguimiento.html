@@ -1,0 +1,98 @@
+<app-cabecera volver="Inicio" />
+
+<main class="mx-auto grid max-w-6xl gap-6 p-4">
+  @if (vista(); as v) {
+    <section class="tarjeta" aria-label="Estado del reparto">
+      <h2 class="text-center text-2xl font-bold sm:text-3xl">
+        @switch (v.estado) {
+          @case ('Recibido') {
+            Su pedido se reparte el {{ v.pedido.reparto | date: "EEEE d 'de' MMMM" }}
+          }
+          @case ('En camino') {
+            Su pedido se reparte hoy
+          }
+          @case ('Entregado') {
+            Su pedido se repartió el {{ v.pedido.reparto | date: "EEEE d 'de' MMMM" }}
+          }
+        }
+      </h2>
+
+      <div
+        class="my-6 flex items-end gap-2 border-b-4 border-dashed border-stone-500"
+        aria-hidden="true"
+      >
+        <span class="text-4xl">🧺</span>
+        <div class="relative h-20 flex-1">
+          <svg
+            viewBox="0 0 96 56"
+            class="furgon"
+            [class.en-viaje]="v.estado !== 'Entregado'"
+            [class.llego]="v.estado === 'Entregado'"
+          >
+            <path d="M4 8h56v36H4z" class="fill-green-800" />
+            <path d="M60 18h16l14 14v12H60z" class="fill-green-700" />
+            <path d="M65 22h9l9 10H65z" class="fill-sky-100" />
+            <text x="32" y="33" text-anchor="middle" font-size="18">🥕</text>
+            @for (x of [22, 74]; track x) {
+              <g class="rueda">
+                <circle [attr.cx]="x" cy="45" r="9" class="fill-stone-900" />
+                <path
+                  [attr.d]="'M' + (x - 5) + ' 45h10M' + x + ' 40v10'"
+                  class="stroke-stone-300"
+                  stroke-width="2"
+                />
+              </g>
+            }
+          </svg>
+        </div>
+        <span class="text-4xl">🏠</span>
+      </div>
+
+      <ol class="grid gap-2 sm:grid-cols-3 sm:gap-4">
+        @for (paso of pasos; track paso) {
+          <li
+            class="rounded-lg border-2 p-3 text-lg sm:text-center"
+            [class]="
+              paso === v.estado
+                ? 'border-green-800 bg-green-800 font-bold text-white'
+                : 'border-stone-300'
+            "
+            [attr.aria-current]="paso === v.estado ? 'step' : null"
+          >
+            {{ $index + 1 }}. {{ paso }}
+          </li>
+        }
+      </ol>
+    </section>
+
+    <div class="grid items-start gap-6 md:grid-cols-2">
+      <section class="tarjeta">
+        <h2 class="mb-3 text-2xl font-bold">Detalle del pedido</h2>
+        <p>N° de pedido: {{ v.pedido.numero }}</p>
+        <ul class="my-3 space-y-1">
+          @for (l of v.pedido.lineas; track l.producto.id) {
+            <li>{{ l.producto.nombre }} x {{ l.cantidad }}: {{ l.subtotal | currency }}</li>
+          }
+        </ul>
+        <p class="text-xl font-bold">Total con despacho: {{ v.pedido.total | currency }}</p>
+        <p class="mt-3">Dirección: {{ v.pedido.cliente.direccion }}</p>
+      </section>
+
+      <section class="tarjeta">
+        <h2 class="mb-3 text-2xl font-bold">Ayuda</h2>
+        <p class="mb-4 text-lg">
+          Recuerde apretar «Enviar» en WhatsApp para que recibamos su pedido. Si no se abrió, use
+          este botón.
+        </p>
+        <a [href]="v.whatsapp" target="_blank" rel="noopener" class="boton-principal w-full"
+          >Escribir por WhatsApp</a
+        >
+      </section>
+    </div>
+  } @else {
+    <div class="tarjeta grid justify-items-center gap-4 py-10 text-center">
+      <h2 class="text-2xl font-bold">Todavía no tiene un pedido</h2>
+      <a routerLink="/" class="boton-principal">Ver frutas y verduras</a>
+    </div>
+  }
+</main>
