@@ -1,5 +1,6 @@
 import { afterNextRender, computed, Injectable, signal } from '@angular/core';
-import { Producto, PRODUCTOS } from './datos';
+import { Producto, PRODUCTOS, TIENDA } from './datos';
+import { proximoReparto } from './reparto';
 
 export interface Linea {
   producto: Producto;
@@ -7,7 +8,23 @@ export interface Linea {
   subtotal: number;
 }
 
+export interface Cliente {
+  nombre: string;
+  telefono: string;
+  direccion: string;
+}
+
+export interface Pedido {
+  numero: string;
+  cliente: Cliente;
+  lineas: Linea[];
+  total: number;
+  /** Fecha de reparto en formato ISO. */
+  reparto: string;
+}
+
 const CLAVE_CARRITO = 'huerto-carrito';
+const CLAVE_PEDIDO = 'huerto-pedido';
 
 @Injectable({ providedIn: 'root' })
 export class Carrito {
@@ -20,11 +37,16 @@ export class Carrito {
       subtotal: producto.precio * this.cantidad(producto.id),
     })),
   );
+  /** Último pedido confirmado. */
+  readonly pedido = signal<Pedido | null>(null);
   readonly total = computed(() => this.lineas().reduce((suma, l) => suma + l.subtotal, 0));
 
   constructor() {
     // Después del primer render, para que coincida con el HTML generado en el servidor.
-    afterNextRender(() => this.cantidades.set(leer(CLAVE_CARRITO) ?? {}));
+    afterNextRender(() => {
+      this.cantidades.set(leer(CLAVE_CARRITO) ?? {});
+      this.pedido.set(leer(CLAVE_PEDIDO));
+    });
   }
 
   cantidad(id: string): number {
@@ -35,6 +57,22 @@ export class Carrito {
     const cantidad = Math.max(0, this.cantidad(id) + diferencia);
     this.cantidades.update((c) => ({ ...c, [id]: cantidad }));
     guardar(CLAVE_CARRITO, this.cantidades());
+  }
+
+  confirmar(cliente: Cliente): Pedido {
+    const pedido: Pedido = {
+      // shortcut: número según la hora, puede repetirse; asignarlo en el back-end cuando exista.
+      numero: String(Date.now()).slice(-6),
+      cliente,
+      lineas: this.lineas(),
+      total: this.total() + TIENDA.costoDespacho,
+      reparto: proximoReparto(new Date()).toISOString(),
+    };
+    this.pedido.set(pedido);
+    guardar(CLAVE_PEDIDO, pedido);
+    this.cantidades.set({});
+    guardar(CLAVE_CARRITO, {});
+    return pedido;
   }
 }
 
