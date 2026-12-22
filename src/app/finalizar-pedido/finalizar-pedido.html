@@ -1,0 +1,84 @@
+<app-cabecera volver="Volver" />
+
+<main class="mx-auto max-w-6xl p-4">
+  @if (carrito.lineas().length) {
+    <div class="grid items-start gap-6 md:grid-cols-[1.6fr_1fr]">
+      <form [formGroup]="formulario" class="grid gap-6" (ngSubmit)="pedirPorWhatsapp()">
+        <section class="tarjeta grid gap-4">
+          <h2 class="text-2xl font-bold">Sus datos</h2>
+          @for (campo of campos; track campo.id) {
+            <div>
+              <label [for]="campo.id" class="mb-1 block text-lg font-bold">{{
+                campo.etiqueta
+              }}</label>
+              <input
+                [id]="campo.id"
+                [type]="campo.tipo"
+                [formControlName]="campo.id"
+                [autocomplete]="campo.auto"
+                [attr.aria-invalid]="conError(campo.id)"
+                [attr.aria-describedby]="conError(campo.id) ? campo.id + '-error' : null"
+                class="min-h-14 w-full rounded-lg border-2 border-stone-500 bg-white px-3 text-lg"
+              />
+              @if (conError(campo.id)) {
+                <p [id]="campo.id + '-error'" class="mt-1 font-bold text-red-800">
+                  {{ campo.error }}
+                </p>
+              }
+            </div>
+          }
+        </section>
+
+        <section class="tarjeta">
+          <h2 class="mb-4 text-2xl font-bold">¿Cómo quiere terminar su pedido?</h2>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <button type="submit" class="boton-principal flex-col py-4">
+              Pedir por WhatsApp
+              <span class="text-base font-normal">Se abre con su pedido ya escrito</span>
+            </button>
+            <!-- shortcut: sin cobro real, conectar al definir la pasarela y el back-end. -->
+            <button type="button" class="boton flex-col py-4 text-lg" (click)="avisoPago.set(true)">
+              Pagar aquí
+              <span class="text-base font-normal">Pago en línea</span>
+            </button>
+          </div>
+          <p role="status" class="mt-4 text-lg font-bold empty:hidden">
+            {{
+              avisoPago()
+                ? 'El pago en línea todavía no está disponible. Puede terminar su pedido por WhatsApp.'
+                : ''
+            }}
+          </p>
+        </section>
+      </form>
+
+      <aside aria-label="Resumen" class="tarjeta max-md:order-first">
+        <h2 class="mb-3 text-2xl font-bold">Resumen</h2>
+        <dl class="space-y-2">
+          @for (l of carrito.lineas(); track l.producto.id) {
+            <div class="flex justify-between gap-2">
+              <dt>{{ l.producto.nombre }} x {{ l.cantidad }}</dt>
+              <dd>{{ l.subtotal | currency }}</dd>
+            </div>
+          }
+          <div class="flex justify-between gap-2">
+            <dt>Despacho</dt>
+            <dd>{{ despacho | currency }}</dd>
+          </div>
+          <div class="flex justify-between border-t border-stone-300 pt-3 text-xl font-bold">
+            <dt>Total</dt>
+            <dd>{{ carrito.total() + despacho | currency }}</dd>
+          </div>
+        </dl>
+        <p class="mt-4 rounded-lg bg-green-50 p-3 text-lg">
+          Llega el <strong>{{ reparto | date: "EEEE d 'de' MMMM" }}</strong>
+        </p>
+      </aside>
+    </div>
+  } @else {
+    <div class="tarjeta grid justify-items-center gap-4 py-10 text-center">
+      <h2 class="text-2xl font-bold">Su pedido está vacío</h2>
+      <a routerLink="/" class="boton-principal">Ver frutas y verduras</a>
+    </div>
+  }
+</main>

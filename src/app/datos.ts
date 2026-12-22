@@ -14,6 +14,7 @@ export const TIENDA = {
   horario: 'por definir',
   zonas: 'por definir',
   costoDespacho: 2000,
+  diasReparto: [2, 5], // 0 = domingo, 2 = martes, 5 = viernes.
 };
 
 export const PRODUCTOS: Producto[] = [
