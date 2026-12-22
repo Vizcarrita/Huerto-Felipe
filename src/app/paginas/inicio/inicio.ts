@@ -1,6 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Banner } from '../../componentes/banner/banner';
 import { Cabecera } from '../../componentes/cabecera/cabecera';
 import { TIENDA } from '../../configuracion/tienda';
 import { CarritoService } from '../../servicios/carrito.service';
@@ -9,7 +10,7 @@ import { ProductoService } from '../../servicios/producto.service';
 
 @Component({
   selector: 'app-inicio',
-  imports: [Cabecera, CurrencyPipe, RouterLink],
+  imports: [Banner, Cabecera, CurrencyPipe, RouterLink],
   templateUrl: './inicio.html',
 })
 export class Inicio {
