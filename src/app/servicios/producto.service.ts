@@ -1,23 +1,9 @@
-export interface Producto {
-  id: string;
-  nombre: string;
-  categoria: 'Verduras' | 'Frutas';
-  precio: number;
-  unidad: 'kilo' | 'unidad';
-  icono: string;
-}
+import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Observable, of } from 'rxjs';
+import { Producto } from '../modelos/producto.model';
 
-// shortcut: datos de ejemplo fijos en el código, reemplazar cuando exista el back-end.
-export const TIENDA = {
-  whatsapp: '', // Solo dígitos con código de país. Vacío: WhatsApp pide elegir el contacto.
-  telefono: 'por definir',
-  horario: 'por definir',
-  zonas: 'por definir',
-  costoDespacho: 2000,
-  diasReparto: [2, 5], // 0 = domingo, 2 = martes, 5 = viernes.
-};
-
-export const PRODUCTOS: Producto[] = [
+const PRODUCTOS_DE_PRUEBA: Producto[] = [
   {
     id: 'tomate',
     nombre: 'Tomate',
@@ -61,6 +47,12 @@ export const PRODUCTOS: Producto[] = [
   },
 ];
 
-export function enlaceWhatsapp(texto: string): string {
-  return `https://wa.me/${TIENDA.whatsapp}?text=${encodeURIComponent(texto)}`;
+@Injectable({ providedIn: 'root' })
+export class ProductoService {
+  readonly productos = toSignal(this.obtenerProductos(), { initialValue: [] });
+
+  // shortcut: datos de prueba, cambiar por HttpClient.get<Producto[]> cuando exista la API.
+  private obtenerProductos(): Observable<Producto[]> {
+    return of(PRODUCTOS_DE_PRUEBA);
+  }
 }

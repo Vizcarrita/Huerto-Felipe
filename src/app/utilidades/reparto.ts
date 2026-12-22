@@ -1,4 +1,5 @@
-import { TIENDA } from './datos';
+import { TIENDA } from '../configuracion/tienda';
+import { Estado } from '../modelos/pedido.model';
 
 /** Próximo día de reparto, siempre posterior al día del pedido. */
 export function proximoReparto(desde: Date): Date {
@@ -8,8 +9,6 @@ export function proximoReparto(desde: Date): Date {
   }
   return dia;
 }
-
-export type Estado = 'Recibido' | 'En camino' | 'Entregado';
 
 // shortcut: estado deducido solo de la fecha, usar el estado real cuando exista el back-end.
 export function estadoReparto(reparto: Date, hoy: Date): Estado {

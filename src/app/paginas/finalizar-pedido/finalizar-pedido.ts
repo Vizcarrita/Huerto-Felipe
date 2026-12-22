@@ -2,11 +2,12 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Cabecera } from '../cabecera/cabecera';
-import { Carrito } from '../carrito';
-import { enlaceWhatsapp, TIENDA } from '../datos';
-import { mensajePedido } from '../mensaje';
-import { proximoReparto } from '../reparto';
+import { Cabecera } from '../../componentes/cabecera/cabecera';
+import { TIENDA } from '../../configuracion/tienda';
+import { CarritoService } from '../../servicios/carrito.service';
+import { PedidoService } from '../../servicios/pedido.service';
+import { proximoReparto } from '../../utilidades/reparto';
+import { enlaceWhatsapp, mensajePedido } from '../../utilidades/whatsapp';
 
 @Component({
   selector: 'app-finalizar-pedido',
@@ -15,7 +16,8 @@ import { proximoReparto } from '../reparto';
 })
 export class FinalizarPedido {
   private readonly router = inject(Router);
-  protected readonly carrito = inject(Carrito);
+  protected readonly carrito = inject(CarritoService);
+  private readonly pedidos = inject(PedidoService);
   protected readonly despacho = TIENDA.costoDespacho;
   protected readonly reparto = proximoReparto(new Date());
   protected readonly avisoPago = signal(false);
@@ -54,8 +56,9 @@ export class FinalizarPedido {
       document.querySelector<HTMLElement>('input.ng-invalid')?.focus();
       return;
     }
-    const pedido = this.carrito.confirmar(this.formulario.getRawValue());
-    window.open(enlaceWhatsapp(mensajePedido(pedido)), '_blank', 'noopener');
-    this.router.navigateByUrl('/seguimiento');
+    this.pedidos.crear(this.formulario.getRawValue()).subscribe((pedido) => {
+      window.open(enlaceWhatsapp(mensajePedido(pedido)), '_blank', 'noopener');
+      this.router.navigateByUrl('/seguimiento');
+    });
   }
 }

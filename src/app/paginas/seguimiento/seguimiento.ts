@@ -1,11 +1,11 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Cabecera } from '../cabecera/cabecera';
-import { Carrito } from '../carrito';
-import { enlaceWhatsapp } from '../datos';
-import { mensajePedido } from '../mensaje';
-import { Estado, estadoReparto } from '../reparto';
+import { Cabecera } from '../../componentes/cabecera/cabecera';
+import { Estado } from '../../modelos/pedido.model';
+import { PedidoService } from '../../servicios/pedido.service';
+import { estadoReparto } from '../../utilidades/reparto';
+import { enlaceWhatsapp, mensajePedido } from '../../utilidades/whatsapp';
 
 @Component({
   selector: 'app-seguimiento',
@@ -16,7 +16,7 @@ import { Estado, estadoReparto } from '../reparto';
 export class Seguimiento {
   protected readonly pasos: Estado[] = ['Recibido', 'En camino', 'Entregado'];
   protected readonly vista = computed(() => {
-    const pedido = this.carrito.pedido();
+    const pedido = this.pedidos.pedido();
     return (
       pedido && {
         pedido,
@@ -26,5 +26,5 @@ export class Seguimiento {
     );
   });
 
-  private readonly carrito = inject(Carrito);
+  private readonly pedidos = inject(PedidoService);
 }

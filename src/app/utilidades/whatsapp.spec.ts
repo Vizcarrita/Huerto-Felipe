@@ -1,13 +1,25 @@
-import './app.config';
-import { PRODUCTOS } from './datos';
-import { mensajePedido } from './mensaje';
+import '../app.config';
+import { mensajePedido } from './whatsapp';
 
 describe('mensajePedido', () => {
   it('incluye productos, total, día de reparto y datos del cliente', () => {
     const texto = mensajePedido({
       numero: '123456',
       cliente: { nombre: 'Rosa', telefono: '900000000', direccion: 'Calle 1, Comuna' },
-      lineas: [{ producto: PRODUCTOS[0], cantidad: 2, subtotal: 3000 }],
+      lineas: [
+        {
+          producto: {
+            id: 'tomate',
+            nombre: 'Tomate',
+            categoria: 'Verduras',
+            precio: 1500,
+            unidad: 'kilo',
+            icono: '🍅',
+          },
+          cantidad: 2,
+          subtotal: 3000,
+        },
+      ],
       total: 5000,
       reparto: new Date(2026, 11, 25).toISOString(),
     });

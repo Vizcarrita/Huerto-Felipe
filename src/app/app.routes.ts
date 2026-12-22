@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
-import { FinalizarPedido } from './finalizar-pedido/finalizar-pedido';
-import { Inicio } from './inicio/inicio';
-import { Seguimiento } from './seguimiento/seguimiento';
+import { FinalizarPedido } from './paginas/finalizar-pedido/finalizar-pedido';
+import { Inicio } from './paginas/inicio/inicio';
+import { Seguimiento } from './paginas/seguimiento/seguimiento';
 
 export const routes: Routes = [
   { path: '', component: Inicio },
